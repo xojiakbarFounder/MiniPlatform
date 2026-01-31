@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>DSA Mini Platform • Multi-language</title>
+<style>
+  :root{--bg:#f6f8fb;--card:#fff;--text:#0f172a;--muted:#64748b;--line:#e5e7eb;--p:#2563eb;--p2:#e0e7ff;--ok:#16a34a;--bad:#dc2626;--sh:0 12px 28px rgba(2,6,23,.08);--r:14px}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+  .wrap{max-width:980px;margin:26px auto;padding:0 16px}
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  h2{margin:0;font-size:20px}
+  .sub{color:var(--muted);font-size:13px;margin-top:6px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:18px;margin-bottom:16px}
+  .hidden{display:none}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .row.space{justify-content:space-between}
+  .field{display:flex;flex-direction:column;gap:6px;flex:1;min-width:220px}
+  label{font-size:12px;color:var(--muted)}
+  input,select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;background:#fff;color:var(--text);outline:none}
+  input,select{height:42px}
+  input:focus,select:focus,textarea:focus{border-color:var(--p);box-shadow:0 0 0 4px var(--p2)}
+  button{height:42px;border-radius:12px;border:1px solid transparent;background:var(--p);color:#fff;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;line-height:1;padding:0 14px;white-space:nowrap}
+  button:hover{opacity:.95}
+  button:disabled{opacity:.6;cursor:not-allowed}
+  .btn2{background:#fff;color:var(--text);border-color:var(--line)}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;background:#f1f5f9;border:1px solid var(--line);font-size:12px}
+  .qtext{white-space:pre-wrap}
+  .editor{background:#0b1220;border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:14px}
+  .hint{color:rgba(255,255,255,.75);font-size:12px;margin-bottom:10px}
+  #code{height:240px;border:1px solid rgba(255,255,255,.14);background:#0f172a;color:#e5e7eb;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical}
+  pre{margin-top:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.88);padding:12px;border-radius:12px;white-space:pre-wrap}
+  .ok{color:var(--ok);font-weight:800}
+  .bad{color:var(--bad);font-weight:800}
+  table{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+  th{font-size:12px;color:var(--muted);background:#f8fafc;text-transform:uppercase;letter-spacing:.06em}
+  tr:hover{background:#f8fafc}
+  .click{cursor:pointer}
+  .tagok,.tagbad{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;border:1px solid var(--line)}
+  .tagok{background:rgba(22,163,74,.10);color:var(--ok)}
+  .tagbad{background:rgba(220,38,38,.10);color:var(--bad)}
+  /* Modal */
+  .overlay{position:fixed;inset:0;background:rgba(2,6,23,.55);display:none;align-items:center;justify-content:center;padding:16px}
+  .modal{width:min(860px,100%);background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);padding:16px}
+  .mh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .small{font-size:12px;color:var(--muted)}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h2>DSA Mini Platform</h2>
+      <div class="sub">Multi-language code checking via Judge0 • Cloud leaderboard via Firestore</div>
+    </div>
+    <div class="row">
+      <span class="pill" id="cloudStatus">Cloud: OFF</span>
+      <button class="btn2" id="btnSetup">Setup</button>
+    </div>
+  </header>
+
+  <div id="login" class="card">
+    <h3 style="margin:0 0 12px 0;">Register / Login</h3>
+    <div class="row">
+      <div class="field">
+        <label>Username</label>
+        <input id="username" placeholder="Enter username"/>
+      </div>
+      <button id="btnLogin">Continue</button>
+    </div>
+    <div class="sub">User writes code in any supported language (Python/Java/C++/C#/Dart/etc.).</div>
+  </div>
+
+  <div id="dash" class="card hidden">
+    <div class="row space">
+      <div class="row" style="gap:10px;">
+        <div>Logged in as: <b id="uName"></b></div>
+        <span class="pill" id="uBest"></span>
+      </div>
+      <button class="btn2" id="btnLogout">Logout</button>
+    </div>
+
+    <hr style="border:none;border-top:1px solid var(--line);margin:14px 0">
+
+    <h3 style="margin:0 0 10px 0;">Start Test</h3>
+    <div class="row">
+      <div class="field" style="max-width:240px">
+        <label>Difficulty</label>
+        <select id="difficulty">
+          <option value="easy">Easy</option>
+          <option value="medium">Medium</option>
+          <option value="hard">Hard</option>
+        </select>
+      </div>
+      <div class="field" style="max-width:320px">
+        <label>Language</label>
+        <select id="language"></select>
+      </div>
+      <button id="btnStart">Start (20 random)</button>
+      <button class="btn2" id="btnLeaderboard">Leaderboard</button>
+    </div>
+    <div class="sub" id="dashHint"></div>
+  </div>
+
+  <div id="test" class="card hidden">
+    <div class="row space">
+      <div>
+        <div class="pill"><b id="testInfo"></b></div>
+        <div class="sub">Question <span id="qIndex"></span>/20 • Correct: <b id="correctNow">0</b>/20</div>
+      </div>
+      <button class="btn2" id="btnQuit">Quit</button>
+    </div>
+
+    <hr style="border:none;border-top:1px solid var(--line);margin:14px 0">
+
+    <h3 id="qTitle" style="margin:0 0 6px 0"></h3>
+    <p id="qText" class="qtext"></p>
+
+    <div class="editor">
+      <div class="hint">Write a FULL program in <b id="langName">...</b> that reads from STDIN and prints to STDOUT. (No ready answers shown.)</div>
+      <textarea id="code" placeholder=""></textarea>
+      <div class="row" style="margin-top:12px">
+        <button id="btnRun">Run Tests</button>
+        <button class="btn2" id="btnNext">Next</button>
+        <div id="result" style="font-weight:800"></div>
+      </div>
+      <pre id="details" class="hidden"></pre>
+    </div>
+  </div>
+
+  <div id="results" class="card hidden">
+    <div class="row space">
+      <h3 style="margin:0;">Test Results</h3>
+      <button class="btn2" id="btnResultsBack">Back</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <span class="pill">User: <b id="resUser"></b></span>
+      <span class="pill">Difficulty: <b id="resDiff"></b></span>
+      <span class="pill">Language: <b id="resLang"></b></span>
+      <span class="pill">Score: <b id="resScore"></b></span>
+    </div>
+    <div class="sub" style="margin:10px 0 12px 0">Click a question to see Judge output.</div>
+    <table>
+      <thead><tr><th>#</th><th>Question</th><th>Status</th></tr></thead>
+      <tbody id="resBody"></tbody>
+    </table>
+    <div class="card" style="margin-top:14px">
+      <div class="row space">
+        <div class="pill">Selected: <b id="selTitle">None</b></div>
+        <span id="selStatus"></span>
+      </div>
+      <pre id="selDetails" style="margin-top:12px;background:#0b1220;color:#e5e7eb;border:1px solid rgba(255,255,255,.12)"></pre>
+    </div>
+  </div>
+
+  <div id="lb" class="card hidden">
+    <div class="row space">
+      <h3 style="margin:0;">Leaderboard</h3>
+      <button class="btn2" id="btnBack">Back</button>
+    </div>
+    <div class="sub" style="margin:10px 0 12px 0">Click a user to see their best attempt details.</div>
+    <table>
+      <thead><tr><th>#</th><th>User</th><th>Best</th><th>Updated</th><th>Source</th></tr></thead>
+      <tbody id="lbBody"></tbody>
+    </table>
+  </div>
+
+  <div id="userDetails" class="card hidden">
+    <div class="row space">
+      <h3 style="margin:0;">User Attempt Details</h3>
+      <button class="btn2" id="btnUserBack">Back</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <span class="pill">User: <b id="udUser"></b></span>
+      <span class="pill">Difficulty: <b id="udDiff"></b></span>
+      <span class="pill">Language: <b id="udLang"></b></span>
+      <span class="pill">Score: <b id="udScore"></b></span>
+    </div>
+    <div class="sub" style="margin:10px 0 12px 0">Click a question to see Judge output.</div>
+    <table>
+      <thead><tr><th>#</th><th>Question</th><th>Status</th></tr></thead>
+      <tbody id="udBody"></tbody>
+    </table>
+    <div class="card" style="margin-top:14px">
+      <div class="row space">
+        <div class="pill">Selected: <b id="udSelTitle">None</b></div>
+        <span id="udSelStatus"></span>
+      </div>
+      <pre id="udSelDetails" style="margin-top:12px;background:#0b1220;color:#e5e7eb;border:1px solid rgba(255,255,255,.12)"></pre>
+    </div>
+  </div>
+</div>
+
+<!-- Setup Modal -->
+<div id="overlay" class="overlay">
+  <div class="modal">
+    <div class="mh">
+      <div>
+        <h3 style="margin:0">Setup</h3>
+        <div class="small">1) Judge0 URL (for multi-language execution) 2) Optional Firebase config (cloud leaderboard)</div>
+      </div>
+      <button class="btn2" id="btnClose">Close</button>
+    </div>
+
+    <hr style="border:none;border-top:1px solid var(--line);margin:12px 0">
+
+    <div class="row">
+      <div class="field">
+        <label>Judge0 Base URL</label>
+        <input id="judgeUrl" placeholder="https://ce.judge0.com" />
+      </div>
+      <div class="field">
+        <label>Judge0 API Key (optional)</label>
+        <input id="judgeKey" placeholder="(leave empty if not required)" />
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:10px">
+      <div class="field">
+        <label>Enable Firebase Cloud</label>
+        <select id="fbEnabled"><option value="false">OFF</option><option value="true">ON</option></select>
+      </div>
+      <button id="btnSave">Save</button>
+      <button class="btn2" id="btnClear">Clear</button>
+    </div>
+
+    <label style="margin-top:10px;display:block">Firebase firebaseConfig JSON (optional)</label>
+    <textarea id="fbConfig" class="mono" style="height:180px" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","storageBucket":"...","messagingSenderId":"...","appId":"..."}'></textarea>
+    <div id="setupMsg" class="small" style="margin-top:8px"></div>
+  </div>
+</div>
+
+<script type="module">
+/* ===================== WHY Judge0 ===================== 
+   Browsers cannot compile/run C++/Java/C#/Dart natively in a safe way.
+   So we use Judge0 API (sandboxed) to run code in MANY languages from a static site. 
+   Docs show submissions + languages endpoints. */
+const CFG_KEY = "dsa_multilang_cfg_v1";
+
+function el(id){ return document.getElementById(id); }
+function saveCfg(cfg){ localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); }
+function loadCfg(){ try{ return JSON.parse(localStorage.getItem(CFG_KEY) || "null"); }catch{ return null; } }
+function clearCfg(){ localStorage.removeItem(CFG_KEY); }
+
+function normalizeOut(s){ return String(s ?? "").trim().replace(/\r\n/g,"\n"); }
+function sleep(ms){ return new Promise(r=>setTimeout(r, ms)); }
+
+/* ---------- Cloud (Firebase) optional ---------- */
+let cloud = { enabled:false, ok:false, db:null, api:null, source:"local" };
+async function initCloud(cfg){
+  const st = el("cloudStatus");
+  const hint = el("dashHint");
+  if(!cfg?.firebase?.enabled){
+    cloud = { enabled:false, ok:false, db:null, api:null, source:"local" };
+    st.textContent = "Cloud: OFF";
+    hint.textContent = "Cloud OFF. Leaderboard uses localStorage.";
+    return;
+  }
+  try{
+    const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+    const { getFirestore, collection, getDocs, doc, setDoc } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+    const app = initializeApp(cfg.firebaseConfig);
+    const db = getFirestore(app);
+    cloud = { enabled:true, ok:true, db, api:{collection,getDocs,doc,setDoc}, source:"cloud" };
+    st.textContent = "Cloud: ON";
+    hint.textContent = "Cloud ON (Firestore).";
+  }catch(e){
+    console.warn(e);
+    cloud = { enabled:true, ok:false, db:null, api:null, source:"local" };
+    st.textContent = "Cloud: ERROR";
+    hint.textContent = "Cloud ERROR (check config/rules/hosting).";
+  }
+}
+async function cloudUpsert(user, bestScore, bestAttempt){
+  if(!cloud.ok) return;
+  const { doc, setDoc } = cloud.api;
+  await setDoc(doc(cloud.db, "leaderboard", user), { user, bestScore, bestAttempt, updatedAt: Date.now() }, { merge:true });
+}
+async function cloudFetchLeaderboard(){
+  if(!cloud.ok) return null;
+  const { collection, getDocs } = cloud.api;
+  const snap = await getDocs(collection(cloud.db, "leaderboard"));
+  const rows = [];
+  snap.forEach(d => rows.push(d.data()));
+  return rows;
+}
+
+/* ---------- Judge0 (multi-language executor) ---------- */
+let judge = { baseUrl:"https://ce.judge0.com", apiKey:"", languages:[], displayLangs:[], langId:null, langName:"" };
+
+// --- Language display helpers (remove versions, de-duplicate) ---
+function baseLangName(full){
+  return String(full).split("(")[0].trim();
+}
+
+function parseVersion(full){
+  const m = String(full).match(/\(([^)]*)\)/);
+  if(!m) return [0,0,0];
+  const inside = m[1];
+  const v = inside.match(/(\d+)(?:\.(\d+))?(?:\.(\d+))?/);
+  if(!v) return [0,0,0];
+  return [Number(v[1]||0), Number(v[2]||0), Number(v[3]||0)];
+}
+
+function cmpVer(a,b){
+  for(let i=0;i<3;i++) if(a[i]!==b[i]) return a[i]-b[i];
+  return 0;
+}
+
+function chooseBestByBase(langs){
+  const map = new Map();
+  for(const l of langs){
+    const base = baseLangName(l.name);
+    const ver = parseVersion(l.name);
+    const cur = map.get(base);
+    if(!cur){
+      map.set(base, { ...l, base, _ver: ver });
+    } else {
+      const d = cmpVer(ver, cur._ver);
+      if(d > 0 || (d === 0 && l.id > cur.id)){
+        map.set(base, { ...l, base, _ver: ver });
+      }
+    }
+  }
+  return Array.from(map.values()).sort((a,b)=> a.base.localeCompare(b.base));
+}
+
+async function fetchLanguages(){
+  // Judge0 docs include "Get Languages" endpoint.
+  const url = judge.baseUrl.replace(/\/$/,"") + "/languages";
+  const headers = {};
+  if(judge.apiKey) headers["X-Auth-Token"] = judge.apiKey;
+  const res = await fetch(url, { headers });
+  if(!res.ok) throw new Error("Cannot fetch languages from Judge0");
+  const langs = await res.json();
+  // keep only common programming langs (filter out multi-file and archived)
+  judge.languages = langs
+    .filter(x => x && x.id && x.name && !String(x.name).toLowerCase().includes("multi-file"))
+    .sort((a,b)=> a.name.localeCompare(b.name));
+
+  // Build dropdown list WITHOUT versions and WITHOUT duplicates
+  judge.displayLangs = chooseBestByBase(judge.languages);
+}
+
+function fillLanguageSelect(){
+  const sel = el("language");
+  sel.innerHTML = judge.displayLangs.map(l => `<option value="${l.id}">${l.base}</option>`).join("");
+  // prefer Python if exists
+  const py = judge.displayLangs.find(l => /^python$/i.test(l.base));
+  if(py) sel.value = String(py.id);
+  judge.langId = Number(sel.value);
+  judge.langName = judge.displayLangs.find(l=>l.id===judge.langId)?.base || "";
+  el("langName").textContent = judge.langName || "selected language";
+}
+
+async function judgeSubmit(source_code, stdin){
+  const url = judge.baseUrl.replace(/\/$/,"") + "/submissions/?base64_encoded=false&wait=false";
+  const headers = { "Content-Type":"application/json" };
+  if(judge.apiKey) headers["X-Auth-Token"] = judge.apiKey;
+  const body = JSON.stringify({ language_id: judge.langId, source_code, stdin });
+  const res = await fetch(url, { method:"POST", headers, body });
+  if(!res.ok) throw new Error("Submit failed (Judge0). Check URL/key/CORS.");
+  const data = await res.json();
+  return data.token;
+}
+
+async function judgePoll(token){
+  const url = judge.baseUrl.replace(/\/$/,"") + `/submissions/${token}?base64_encoded=false&fields=stdout,stderr,compile_output,message,status`;
+  const headers = {};
+  if(judge.apiKey) headers["X-Auth-Token"] = judge.apiKey;
+
+  for(let i=0;i<25;i++){
+    const res = await fetch(url, { headers });
+    if(!res.ok) throw new Error("Poll failed (Judge0).");
+    const data = await res.json();
+    const statusId = data?.status?.id;
+    // 1 In Queue, 2 Processing, 3 Accepted, others finished states
+    if(statusId && statusId !== 1 && statusId !== 2) return data;
+    await sleep(400);
+  }
+  return { status:{id:0, description:"Timeout waiting judge"}, stdout:"", stderr:"", compile_output:"" };
+}
+
+/* ===================== Questions (NO ready solutions) ===================== */
+const BANK = {
+  easy: [
+    { title:"Sum of Two Numbers", text:"Input: two integers a and b. Output: a+b.\nExample: input '2 3' => output '5'", tests:[
+      {input:"2 3", out:"5"}, {input:"-10 7", out:"-3"}
+    ]},
+    { title:"Find Max", text:"Input: n then n integers. Output: maximum.\nExample: '5\\n1 9 3 2 4' => '9'", tests:[
+      {input:"5\n1 9 3 2 4", out:"9"}, {input:"3\n-5 -2 -9", out:"-2"}
+    ]},
+  ],
+  medium: [
+    { title:"Balanced Parentheses", text:"Input: string of parentheses. Output: YES if balanced else NO.\nExample: '(()())' => YES", tests:[
+      {input:"(()())", out:"YES"}, {input:"(()", out:"NO"}
+    ]},
+    { title:"Two Sum (indices)", text:"Input: n, array, target. Output: i j (0-based) of any pair sums to target.\nExample: '4\\n2 7 11 15\\n9' => '0 1'", tests:[
+      {input:"4\n2 7 11 15\n9", out:"0 1"}, {input:"5\n3 2 4 8 6\n10", out:"1 3"}
+    ], normalize:s=>s.trim() },
+  ],
+  hard: [
+    { title:"LIS length", text:"Input: n then array. Output: LIS length.\nExample: '6\\n10 9 2 5 3 7' => '3'", tests:[
+      {input:"6\n10 9 2 5 3 7", out:"3"}, {input:"8\n0 1 0 3 2 3 4 1", out:"5"}
+    ]},
+  ]
+};
+
+function pickRandom20(diff){
+  const pool = BANK[diff] || [];
+  const out = [];
+  while(out.length < 20){
+    const shuffled = [...pool].sort(()=>Math.random()-0.5);
+    for(const q of shuffled){ if(out.length < 20) out.push(q); }
+    if(pool.length === 0) break;
+  }
+  return out.slice(0,20);
+}
+
+/* ===================== UI + State ===================== */
+const login = el("login"), dash = el("dash"), test = el("test"), results = el("results"), lb = el("lb"), userDetails = el("userDetails");
+const username = el("username"), btnLogin = el("btnLogin"), btnLogout = el("btnLogout");
+const uName = el("uName"), uBest = el("uBest");
+const difficulty = el("difficulty"), languageSel = el("language"), btnStart = el("btnStart");
+const btnQuit = el("btnQuit"), btnRun = el("btnRun"), btnNext = el("btnNext");
+const testInfo = el("testInfo"), qIndex = el("qIndex"), correctNow = el("correctNow");
+const qTitle = el("qTitle"), qText = el("qText"), code = el("code"), result = el("result"), details = el("details");
+const btnResultsBack = el("btnResultsBack"), resUser = el("resUser"), resDiff = el("resDiff"), resLang = el("resLang"), resScore = el("resScore");
+const resBody = el("resBody"), selTitle = el("selTitle"), selStatus = el("selStatus"), selDetails = el("selDetails");
+const btnLeaderboard = el("btnLeaderboard"), btnBack = el("btnBack"), lbBody = el("lbBody");
+const btnUserBack = el("btnUserBack"), udUser = el("udUser"), udDiff = el("udDiff"), udLang = el("udLang"), udScore = el("udScore");
+const udBody = el("udBody"), udSelTitle = el("udSelTitle"), udSelStatus = el("udSelStatus"), udSelDetails = el("udSelDetails");
+
+let state = { user:null, diff:"easy", questions:[], idx:0, attempt:null };
+
+function setView(v){ [login,dash,test,results,lb,userDetails].forEach(x=>x.classList.add("hidden")); v.classList.remove("hidden"); }
+function saveUser(u){ localStorage.setItem("dsa_user", JSON.stringify(u)); }
+function loadUser(){ try{return JSON.parse(localStorage.getItem("dsa_user")||"null");}catch{return null;} }
+function loadScores(){ try{return JSON.parse(localStorage.getItem("dsa_scores")||"{}");}catch{return {}; } }
+function saveScores(s){ localStorage.setItem("dsa_scores", JSON.stringify(s)); }
+
+function updateDash(){
+  uName.textContent = state.user.name;
+  const scores = loadScores();
+  const best = scores[state.user.name]?.best ?? 0;
+  uBest.textContent = `Best: ${best}/20`;
+}
+
+function showQuestion(){
+  const q = state.questions[state.idx];
+  qTitle.textContent = q.title;
+  qText.textContent = q.text;
+  qIndex.textContent = String(state.idx + 1);
+  correctNow.textContent = String(state.attempt.score);
+  testInfo.textContent = `Difficulty: ${state.diff.toUpperCase()} • Score: ${state.attempt.score}`;
+  el("langName").textContent = judge.langName || "selected language";
+
+  // DO NOT show ready answers — keep editor empty unless user typed before
+  const prev = state.attempt.results[state.idx];
+  code.value = prev?.code || "";
+  result.textContent = "";
+  details.classList.add("hidden");
+}
+
+async function runAllTestsForQuestion(){
+  const q = state.questions[state.idx];
+  const src = code.value;
+  if(!src.trim()) return alert("Write your program first.");
+
+  btnRun.disabled = true;
+  result.textContent = "Running...";
+  details.classList.add("hidden");
+
+  const norm = q.normalize || normalizeOut;
+  let logs = [];
+  let passed = 0;
+
+  for(let t=0;t<q.tests.length;t++){
+    const tc = q.tests[t];
+    try{
+      const token = await judgeSubmit(src, tc.input);
+      const out = await judgePoll(token);
+
+      const stdout = normalizeOut(out.stdout || "");
+      const stderr = normalizeOut(out.stderr || "");
+      const comp = normalizeOut(out.compile_output || "");
+      const msg = normalizeOut(out.message || "");
+      const status = out?.status?.description || "Unknown";
+
+      const got = norm(stdout);
+      const exp = norm(tc.out);
+      const ok = got === exp && (out?.status?.id === 3); // Accepted + exact match
+
+      if(ok) passed++;
+
+      logs.push(
+`Test #${t+1}
+Input:
+${tc.input}
+Expected:
+${tc.out}
+Stdout:
+${stdout}
+Stderr:
+${stderr}
+Compile:
+${comp}
+Message:
+${msg}
+Judge Status: ${status}
+Result: ${ok ? "OK" : "WRONG"}
+`);
+    }catch(e){
+      logs.push(`Test #${t+1} ERROR: ${e.message}`);
+    }
+  }
+
+  const all = passed === q.tests.length;
+  state.attempt.results[state.idx] = {
+    title: q.title,
+    correct: all,
+    code: src,
+    logs: logs.join("\n-----------------\n")
+  };
+  state.attempt.score = state.attempt.results.filter(r=>r && r.correct).length;
+
+  correctNow.textContent = String(state.attempt.score);
+  testInfo.textContent = `Difficulty: ${state.diff.toUpperCase()} • Score: ${state.attempt.score}`;
+
+  details.textContent = state.attempt.results[state.idx].logs;
+  details.classList.remove("hidden");
+  result.innerHTML = all ? `<span class="ok">Accepted ✓</span>` : `<span class="bad">Wrong ✗</span>`;
+
+  btnRun.disabled = false;
+}
+
+function finishSession(){
+  const scores = loadScores();
+  const name = state.user.name;
+  if(!scores[name]) scores[name] = { best: 0, bestAttempt:null, updatedAt:0 };
+
+  if(state.attempt.score >= (scores[name].best || 0)){
+    scores[name].best = state.attempt.score;
+    scores[name].bestAttempt = state.attempt;
+    scores[name].updatedAt = Date.now();
+  }
+  saveScores(scores);
+  updateDash();
+  cloudUpsert(name, scores[name].best, scores[name].bestAttempt).catch(()=>{});
+
+  setView(results);
+  renderResults(state.attempt);
+}
+
+function renderResults(attempt){
+  resUser.textContent = attempt.user;
+  resDiff.textContent = attempt.diff.toUpperCase();
+  resLang.textContent = attempt.langName;
+  resScore.textContent = `${attempt.score}/20`;
+
+  resBody.innerHTML = attempt.questions.map((q,i)=>{
+    const r = attempt.results[i];
+    const tag = r ? (r.correct ? `<span class="tagok">✓ T</span>` : `<span class="tagbad">✗ N</span>`)
+                  : `<span class="tagbad">✗ N</span>`;
+    return `<tr class="click" data-i="${i}"><td>${i+1}</td><td>${q.title}</td><td>${tag}</td></tr>`;
+  }).join("");
+
+  selTitle.textContent = "None";
+  selStatus.textContent = "";
+  selDetails.textContent = "Select a row above.";
+
+  resBody.querySelectorAll("tr").forEach(tr=>{
+    tr.addEventListener("click", ()=>{
+      const i = Number(tr.dataset.i);
+      const q = attempt.questions[i];
+      const r = attempt.results[i];
+      selTitle.textContent = q.title;
+      if(!r){ selStatus.innerHTML = `<span class="tagbad">✗ N</span>`; selDetails.textContent = "No submission."; return; }
+      selStatus.innerHTML = r.correct ? `<span class="tagok">✓ T</span>` : `<span class="tagbad">✗ N</span>`;
+      selDetails.textContent = r.logs || "";
+    });
+  });
+}
+
+function openUserDetails(user, attempt){
+  udUser.textContent = user;
+  udDiff.textContent = attempt.diff.toUpperCase();
+  udLang.textContent = attempt.langName;
+  udScore.textContent = `${attempt.score}/20`;
+
+  udBody.innerHTML = attempt.questions.map((q,i)=>{
+    const r = attempt.results[i];
+    const tag = r ? (r.correct ? `<span class="tagok">✓ T</span>` : `<span class="tagbad">✗ N</span>`)
+                  : `<span class="tagbad">✗ N</span>`;
+    return `<tr class="click" data-i="${i}"><td>${i+1}</td><td>${q.title}</td><td>${tag}</td></tr>`;
+  }).join("");
+
+  udSelTitle.textContent = "None";
+  udSelStatus.textContent = "";
+  udSelDetails.textContent = "Select a row above.";
+
+  udBody.querySelectorAll("tr").forEach(tr=>{
+    tr.addEventListener("click", ()=>{
+      const i = Number(tr.dataset.i);
+      const q = attempt.questions[i];
+      const r = attempt.results[i];
+      udSelTitle.textContent = q.title;
+      if(!r){ udSelStatus.innerHTML = `<span class="tagbad">✗ N</span>`; udSelDetails.textContent = "No submission."; return; }
+      udSelStatus.innerHTML = r.correct ? `<span class="tagok">✓ T</span>` : `<span class="tagbad">✗ N</span>`;
+      udSelDetails.textContent = r.logs || "";
+    });
+  });
+
+  setView(userDetails);
+}
+
+async function showLeaderboard(){
+  let rows = null;
+  let source = "local";
+
+  if(cloud.ok){
+    rows = await cloudFetchLeaderboard();
+    source = "cloud";
+  }
+
+  if(rows && Array.isArray(rows)){
+    rows.sort((a,b)=> (b.bestScore||0)-(a.bestScore||0));
+    lbBody.innerHTML = rows.map((x,i)=>`
+      <tr class="click" data-user="${x.user}">
+        <td>${i+1}</td><td>${x.user}</td><td>${(x.bestScore||0)}/20</td>
+        <td>${x.updatedAt ? new Date(x.updatedAt).toLocaleString() : "-"}</td><td>cloud</td>
+      </tr>`).join("") || `<tr><td colspan="5">No scores yet</td></tr>`;
+    setView(lb);
+
+    lbBody.querySelectorAll("tr[data-user]").forEach(tr=>{
+      tr.addEventListener("click", ()=>{
+        const user = tr.dataset.user;
+        const item = rows.find(r=>r.user===user);
+        if(!item?.bestAttempt) return alert("No attempt details stored.");
+        openUserDetails(user, item.bestAttempt);
+      });
+    });
+    return;
+  }
+
+  const scores = loadScores();
+  const arr = Object.entries(scores).map(([name,v])=>({name,best:v.best||0,updatedAt:v.updatedAt||0,attempt:v.bestAttempt||null}))
+    .sort((a,b)=> b.best - a.best);
+
+  lbBody.innerHTML = arr.length ? arr.map((x,i)=>`
+    <tr class="click" data-user="${x.name}">
+      <td>${i+1}</td><td>${x.name}</td><td>${x.best}/20</td>
+      <td>${x.updatedAt ? new Date(x.updatedAt).toLocaleString() : "-"}</td><td>${source}</td>
+    </tr>`).join("") : `<tr><td colspan="5">No scores yet</td></tr>`;
+  setView(lb);
+
+  lbBody.querySelectorAll("tr[data-user]").forEach(tr=>{
+    tr.addEventListener("click", ()=>{
+      const user = tr.dataset.user;
+      const item = arr.find(r=>r.name===user);
+      if(!item?.attempt) return alert("No attempt details stored.");
+      openUserDetails(user, item.attempt);
+    });
+  });
+}
+
+/* ===================== Setup modal ===================== */
+const overlay = el("overlay"), btnSetup = el("btnSetup"), btnClose = el("btnClose"), btnSave = el("btnSave"), btnClear = el("btnClear");
+const judgeUrl = el("judgeUrl"), judgeKey = el("judgeKey"), fbEnabled = el("fbEnabled"), fbConfig = el("fbConfig"), setupMsg = el("setupMsg");
+
+function openSetup(){
+  const cfg = loadCfg();
+  judgeUrl.value = cfg?.judge?.baseUrl || "https://ce.judge0.com";
+  judgeKey.value = cfg?.judge?.apiKey || "";
+  fbEnabled.value = cfg?.firebase?.enabled ? "true" : "false";
+  fbConfig.value = cfg?.firebaseConfig ? JSON.stringify(cfg.firebaseConfig, null, 2) : "";
+  setupMsg.textContent = "";
+  overlay.style.display = "flex";
+}
+function closeSetup(){ overlay.style.display = "none"; }
+btnSetup.onclick = openSetup;
+btnClose.onclick = closeSetup;
+overlay.addEventListener("click", (e)=>{ if(e.target === overlay) closeSetup(); });
+
+btnSave.onclick = async ()=>{
+  try{
+    const cfg = loadCfg() || {};
+    cfg.judge = { baseUrl: judgeUrl.value.trim() || "https://ce.judge0.com", apiKey: judgeKey.value.trim() };
+    cfg.firebase = { enabled: fbEnabled.value === "true" };
+    if(cfg.firebase.enabled){
+      const obj = JSON.parse(fbConfig.value.trim() || "null");
+      if(!obj?.projectId) throw new Error("Invalid firebaseConfig (missing projectId)");
+      cfg.firebaseConfig = obj;
+    }else{
+      delete cfg.firebaseConfig;
+    }
+    saveCfg(cfg);
+    setupMsg.textContent = "Saved. Initializing...";
+    await initFromCfg();
+    setupMsg.textContent = "Ready ✅";
+  }catch(e){
+    setupMsg.textContent = "Error: " + e.message;
+  }
+};
+
+btnClear.onclick = async ()=>{
+  clearCfg();
+  setupMsg.textContent = "Cleared.";
+  await initFromCfg();
+};
+
+/* ===================== Events ===================== */
+btnLogin.onclick = async ()=>{
+  const name = username.value.trim();
+  if(!name) return alert("Enter username");
+  state.user = { name };
+  saveUser(state.user);
+  updateDash();
+  setView(dash);
+};
+
+btnLogout.onclick = ()=>{ localStorage.removeItem("dsa_user"); state.user=null; username.value=""; setView(login); };
+
+btnStart.onclick = ()=>{
+  state.diff = difficulty.value;
+  state.questions = pickRandom20(state.diff);
+  state.idx = 0;
+
+  judge.langId = Number(languageSel.value);
+  judge.langName = judge.displayLangs.find(l=>l.id===judge.langId)?.base || "";
+
+  state.attempt = {
+    user: state.user.name,
+    diff: state.diff,
+    langId: judge.langId,
+    langName: judge.langName,
+    startedAt: Date.now(),
+    score: 0,
+    questions: state.questions.map(q=>({ title:q.title })),
+    results: Array(20).fill(null)
+  };
+
+  setView(test);
+  showQuestion();
+};
+
+btnQuit.onclick = ()=>{ if(confirm("Quit test?")) setView(dash); };
+
+btnRun.onclick = ()=> runAllTestsForQuestion();
+
+btnNext.onclick = ()=>{
+  // Requirement: allow Next even if wrong (or not answered)
+  state.idx++;
+  if(state.idx >= 20) finishSession();
+  else showQuestion();
+};
+
+btnResultsBack.onclick = ()=> setView(dash);
+btnLeaderboard.onclick = ()=> showLeaderboard();
+btnBack.onclick = ()=> setView(dash);
+btnUserBack.onclick = ()=> setView(lb);
+
+languageSel.onchange = ()=>{
+  judge.langId = Number(languageSel.value);
+  judge.langName = judge.displayLangs.find(l=>l.id===judge.langId)?.base || "";
+  el("langName").textContent = judge.langName || "selected language";
+};
+
+/* ===================== Init ===================== */
+async function initFromCfg(){
+  const cfg = loadCfg() || {};
+  judge.baseUrl = cfg?.judge?.baseUrl || "https://ce.judge0.com";
+  judge.apiKey = cfg?.judge?.apiKey || "";
+
+  await initCloud(cfg);
+
+  // fetch languages from Judge0 (no hardcoding)
+  try{
+    await fetchLanguages();
+    fillLanguageSelect();
+    el("dashHint").textContent += " • Judge0 OK";
+  }catch(e){
+    console.warn(e);
+    el("dashHint").textContent += " • Judge0 ERROR (open Setup and fix URL/API key)";
+  }
+}
+
+(async function boot(){
+  await initFromCfg();
+  const u = loadUser();
+  if(u){ state.user=u; updateDash(); setView(dash); } else { setView(login); }
+})();
+</script>
+</body>
+</html>
